@@ -11,9 +11,9 @@
 #                                          GitHub releases instead
 #   sudo ./dist/install.sh uninstall       remove everything installed here
 #
-# The piped form installs everything too — the binary comes from the repo's
-# latest GitHub release, the udev rule and service unit from the repo's
-# default branch (override with BRANCH=...):
+# The piped form installs everything too — the binary, udev rule and service
+# unit come from the same release tag. Override BRANCH to use the udev rule
+# and service unit from another ref:
 #   curl -fsSL .../dist/install.sh | sudo sh
 set -eu
 
@@ -25,7 +25,8 @@ die() { printf 'install: error: %s\n' "$*" >&2; exit 1; }
 # Where to download from when dist/ is not next to this script
 # (i.e. when piped from the README one-liner).
 REPO="${REPO:-duckyman-ai/corenexd}"
-BRANCH="${BRANCH:-main}"
+release_tag=v1.0.1
+BRANCH="${BRANCH:-$release_tag}"
 
 [ "$(id -u)" -eq 0 ] || exec sudo env REPO="$REPO" BRANCH="$BRANCH" sh "$0" "$@"
 
@@ -67,14 +68,14 @@ fi
 src="$here/corenexd-linux-$arch"
 if [ ! -f "$src" ]; then
     command -v curl >/dev/null 2>&1 || die "curl is required to download from GitHub"
-    url="https://github.com/$REPO/releases/latest/download/corenexd-linux-$arch"
+    url="https://github.com/$REPO/releases/download/$release_tag/corenexd-linux-$arch"
     log "no local dist file — downloading $url"
     curl -fsSL "$url" -o "$tmpdir/corenexd-linux-$arch" \
-        || die "download failed — does $REPO publish corenexd-linux-$arch as a release asset?"
+        || die "download failed — does $REPO publish corenexd-linux-$arch for $release_tag?"
     src="$tmpdir/corenexd-linux-$arch"
 fi
 
-log "installing binary -> $bin"
+log "installing corenexd $release_tag -> $bin"
 install -m 755 "$src" "$bin"
 
 # dist_file NAME — echo a path to a usable copy of dist/NAME: the one next
@@ -88,7 +89,7 @@ dist_file() {
     command -v curl >/dev/null 2>&1 || die "curl is required to download from GitHub"
     log "no local dist file — downloading dist/$1"
     curl -fsSL "https://raw.githubusercontent.com/$REPO/$BRANCH/dist/$1" \
-        -o "$tmpdir/$1" || die "download failed — is dist/$1 on $REPO's $BRANCH branch?"
+        -o "$tmpdir/$1" || die "download failed — is dist/$1 in $REPO at $BRANCH?"
     printf '%s\n' "$tmpdir/$1"
 }
 

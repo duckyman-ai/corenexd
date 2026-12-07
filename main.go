@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-var version = "dev"
+var version = "1.0.1"
 
 const (
 	defaultInterval   = 5 * time.Second

@@ -14,7 +14,7 @@ go vet ./... && go test ./... # lint + tests
 go test -run TestBuildFrameMatchesReference ./...   # single test
 
 # release binary (cross-compile from any OS)
-GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=1.0.0" -o dist/corenexd-linux-amd64 .
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/corenexd-linux-amd64 .
 
 # on the target Linux machine: install everything in one command
 sudo ./dist/install.sh              # binary + udev rule + systemd service, then starts it

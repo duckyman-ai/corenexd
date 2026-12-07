@@ -57,7 +57,7 @@ sudo ./dist/install.sh
 The installer copies the binary to `/usr/local/bin`, installs the udev rule
 and the systemd service, and starts it — the display comes alive on its own.
 
-Or, without cloning:
+Or, without cloning, install the binary and configuration for the version pinned in the installer:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/duckyman-ai/corenexd/main/dist/install.sh | sudo sh
